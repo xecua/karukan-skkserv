@@ -9,8 +9,8 @@ license = "MIT"
 [workspace]
 
 [dependencies]
-karukan-engine = { git = "https://github.com/togatoga/karukan", rev = "2f0a00a1802538b668e11b49760d4a97f717b637" }
-karukan-im = { git = "https://github.com/togatoga/karukan", rev = "2f0a00a1802538b668e11b49760d4a97f717b637" }
+karukan-engine = { git = "https://github.com/togatoga/karukan", branch = "main" }
+karukan-im = { git = "https://github.com/togatoga/karukan", branch = "main" }
 anyhow = "1"
 clap = { version = "4", features = ["derive"] }
 encoding_rs = "0.8"
