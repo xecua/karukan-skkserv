@@ -1562,7 +1562,7 @@ dependencies = [
 [[package]]
 name = "karukan-engine"
 version = "0.1.0"
-source = "git+https://github.com/togatoga/karukan?rev=2f0a00a1802538b668e11b49760d4a97f717b637#2f0a00a1802538b668e11b49760d4a97f717b637"
+source = "git+https://github.com/togatoga/karukan?branch=main#2f0a00a1802538b668e11b49760d4a97f717b637"
 dependencies = [
  "anyhow",
  "chrono",
@@ -1581,7 +1581,7 @@ dependencies = [
 [[package]]
 name = "karukan-im"
 version = "0.1.0"
-source = "git+https://github.com/togatoga/karukan?rev=2f0a00a1802538b668e11b49760d4a97f717b637#2f0a00a1802538b668e11b49760d4a97f717b637"
+source = "git+https://github.com/togatoga/karukan?branch=main#2f0a00a1802538b668e11b49760d4a97f717b637"
 dependencies = [
  "anyhow",
  "directories",

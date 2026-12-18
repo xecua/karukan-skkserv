@@ -1,0 +1,81 @@
+name: Update karukan
+
+# Once a month, bump the karukan git dependency in Cargo.lock if upstream's
+# engine (or the pieces this server depends on) changed. See
+# scripts/check-karukan-update.sh for what counts as a relevant change.
+
+on:
+  schedule:
+    - cron: '0 6 1 * *' # 1st of each month, 15:00 JST
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+
+      - name: Check upstream
+        id: check
+        run: scripts/check-karukan-update.sh "$RUNNER_TEMP/karukan" "$RUNNER_TEMP/pr-body.md"
+
+      - uses: dtolnay/rust-toolchain@stable
+        if: steps.check.outputs.changed == 'true'
+
+      - uses: Swatinem/rust-cache@v2.9.3
+        if: steps.check.outputs.changed == 'true'
+
+      - name: Update Cargo.lock
+        if: steps.check.outputs.changed == 'true'
+        env:
+          NEW: ${{ steps.check.outputs.new }}
+        run: |
+          cargo update -p karukan-engine -p karukan-im
+          grep -q "togatoga/karukan?branch=main#$NEW" Cargo.lock
+
+      # PRs created with GITHUB_TOKEN do not trigger other workflows, so build
+      # and test here and report the result in the PR description.
+      - name: Build and test
+        id: build
+        if: steps.check.outputs.changed == 'true'
+        continue-on-error: true
+        run: |
+          cargo build --release --locked
+          cargo test --locked
+
+      - name: Record build result
+        if: steps.check.outputs.changed == 'true'
+        env:
+          OUTCOME: ${{ steps.build.outcome }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          {
+            echo
+            if [ "$OUTCOME" = success ]; then
+              echo "### ビルドとテスト"
+              echo
+              echo "このワークフロー内の \`cargo build --release\` と \`cargo test\` は成功しました。"
+            else
+              echo "### ⚠️ ビルドまたはテストに失敗しました"
+              echo
+              echo "そのままではマージできません。内容は [ワークフローの実行ログ](${RUN_URL}) を確認してください。"
+            fi
+          } >>"$RUNNER_TEMP/pr-body.md"
+
+      - name: Open pull request
+        if: steps.check.outputs.changed == 'true'
+        uses: peter-evans/create-pull-request@v7.0.11
+        with:
+          branch: update-karukan
+          add-paths: Cargo.lock
+          commit-message: 'Update karukan to ${{ steps.check.outputs.new }}'
+          title: 'Update karukan to ${{ steps.check.outputs.new }}'
+          body-path: ${{ runner.temp }}/pr-body.md
+          delete-branch: true
